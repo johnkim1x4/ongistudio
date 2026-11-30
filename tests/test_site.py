@@ -12,6 +12,7 @@ PAGES = sorted(p for p in ROOT.rglob("*.html") if ".git" not in p.parts and "scr
 INDEXABLE = [p for p in PAGES if p.name == "index.html"]
 GAMLOG_EN = [ROOT / "gamlog/index.html", ROOT / "gamlog/privacy/index.html"]
 HEALTH_DATA = ROOT / "gamlog/privacy/health-data/index.html"
+SUGOBEE_PRIVACY = [ROOT / "sugobee/privacy/index.html", ROOT / "sugobee/privacy/ko/index.html", ROOT / "sugobee/privacy/ja/index.html"]
 GAMLOG_KO = [ROOT / "gamlog/ko/index.html", ROOT / "gamlog/privacy/ko/index.html"]
 SUPPORT_EMAIL = "support@ongistudio.app"
 # The only addresses allowed anywhere on the public site. A personal address must never leak.
@@ -372,11 +373,11 @@ def contrast(a, b):
 
 
 class Contrast(unittest.TestCase):
-    """Every text/background token pair passes WCAG AA (4.5:1) in all four palettes."""
+    """Every text/background token pair passes WCAG AA (4.5:1) in every palette, light and dark."""
 
     def palettes(self):
         css = (ROOT / "assets/css/site.css").read_text()
-        blocks = re.findall(r"(:root|\.theme-gamlog|\.theme-splitpeak)\s*\{([^}]*)\}", css)
+        blocks = re.findall(r"(:root|\.theme-gamlog|\.theme-splitpeak|\.theme-sugobee)\s*\{([^}]*)\}", css)
         out = {}
         for i, (sel, body) in enumerate(blocks):
             name = f"{sel}#{i}"
@@ -387,7 +388,7 @@ class Contrast(unittest.TestCase):
         header = (ROOT / "assets/css/site.css").read_text().split("*/", 1)[0]
         pairs = [p.split("/") for p in re.search(r"CONTRAST:(.*)", header).group(1).split()]
         palettes = self.palettes()
-        self.assertEqual(len(palettes), 6, "studio, GamLog and Split Peak, light and dark")
+        self.assertEqual(len(palettes), 8, "studio, GamLog, Split Peak and SugoBee, light and dark")
         for name, tokens in palettes.items():
             for fg, bg in pairs:
                 with self.subTest(palette=name, pair=f"{fg}/{bg}"):
@@ -399,12 +400,15 @@ class PrivacySource(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("sync_privacy", ROOT / "scripts/sync_privacy.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        if not mod.SOURCE.exists():
-            self.skipTest("bp-log checkout not next to this repo")
-        self.assertEqual(mod.build(check=True), [], "run scripts/sync_privacy.py")
+        present = [k for k, a in mod.APPS.items() if a["dir"].exists()]
+        if not present:
+            self.skipTest("no app checkout next to this repo")
+        stale = [out for out in mod.build(check=True)
+                 if any(mod.PAGES[k]["out"] == out and mod.PAGES[k]["app"] in present for k in mod.PAGES)]
+        self.assertEqual(stale, [], "run scripts/sync_privacy.py")
 
     def test_privacy_pages_fill_in_the_contact(self):
-        for page in GAMLOG_EN + GAMLOG_KO + [HEALTH_DATA]:
+        for page in GAMLOG_EN + GAMLOG_KO + [HEALTH_DATA] + SUGOBEE_PRIVACY:
             if "privacy" in page.parts:
                 text = page.read_text()
                 self.assertIn(f"mailto:{SUPPORT_EMAIL}", text)
@@ -440,11 +444,12 @@ class PrivacySource(unittest.TestCase):
 
     def test_privacy_pages_show_the_sources_date(self):
         mod = self._sync()
-        if not mod.SOURCE.exists():
-            self.skipTest("bp-log checkout not next to this repo")
         for key, p in mod.PAGES.items():
+            src = mod.APPS[p["app"]]["dir"] / p["src"]
+            if not src.exists():
+                continue   # that app's checkout isn't next to this repo
             with self.subTest(page=key):
-                date = mod.updated_line((mod.SOURCE / p["src"]).read_text(encoding="utf-8"))
+                date = mod.updated_line(src.read_text(encoding="utf-8"))
                 self.assertIn(f'<p class="updated">{date}</p>', (ROOT / p["out"]).read_text())
 
 

@@ -1,7 +1,8 @@
 /* Ongi Studio — one stylesheet for every page.
    Tokens live in :root (studio), .theme-gamlog (GamLog's own palette, copied from
-   bp-log/GamLog/Resources/Assets.xcassets/Colors) and .theme-splitpeak (Split Peak's,
-   from splitpeak/static/page.css). tests/test_site.py checks every
+   bp-log/GamLog/Resources/Assets.xcassets/Colors), .theme-splitpeak (Split Peak's,
+   from splitpeak/static/page.css) and .theme-sugobee (SugoBee's Hive paper, from
+   sugobee/design/tokens.json). tests/test_site.py checks every
    text pair listed in CONTRAST below against WCAG AA in light and dark.
    CONTRAST: ink/ground ink/paper muted/ground muted/paper accent/ground accent/paper on-accent/accent */
 
@@ -134,6 +135,31 @@
     --ember: #f2b632;
     --glow: #1d2c28;
     --forest: #0c3e37;
+  }
+}
+
+.theme-sugobee {
+  --ground: #fbf7ee;
+  --paper: #fffdf8;
+  --ink: #2b2118;
+  --muted: #5c5146;
+  --line: #ece3d2;
+  --accent: #855000;  /* amber ink */
+  --on-accent: #ffffff;
+  --ember: #e9a200;   /* amber; decorative only */
+  --glow: #f6e6bf;
+}
+@media (prefers-color-scheme: dark) {
+  .theme-sugobee {
+    --ground: #1a1511;
+    --paper: #262019;
+    --ink: #f3ecdf;
+    --muted: #c4b7a5;
+    --line: #312921;
+    --accent: #f2b84b;
+    --on-accent: #1a1511;
+    --ember: #e9a200;
+    --glow: #3b2e14;
   }
 }
 

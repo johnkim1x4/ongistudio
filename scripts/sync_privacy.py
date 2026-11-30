@@ -1,11 +1,11 @@
-"""Build the GamLog privacy pages from the app's own policy text.
+"""Build each app's privacy pages from the app repo's own policy text.
 
-The app bundles GamLog/Resources/privacy-{en,ko,ja}.md (bp-log repo). This script turns
-those files, and health-data-en.md (the Consumer Health Data Privacy Policy that
-Washington's My Health My Data Act wants as its own page), into HTML under
-gamlog/privacy/, so the in-app policy and the hosted one are the same words.
-tests/test_site.py fails if the pages drift from the source (when the bp-log checkout
-sits next to this repo).
+GamLog bundles GamLog/Resources/privacy-{en,ko,ja}.md (bp-log repo); this script turns those
+files, and health-data-en.md (the Consumer Health Data Privacy Policy that Washington's My
+Health My Data Act wants as its own page), into HTML under gamlog/privacy/. SugoBee keeps
+docs/privacy/privacy-{en,ko,ja}.md (sugobee repo) and gets sugobee/privacy/. The app's policy
+and the hosted one are the same words; tests/test_site.py fails if the pages drift from the
+source (when the app checkouts sit next to this repo).
 
     python3 scripts/sync_privacy.py            # write the pages
     python3 scripts/sync_privacy.py --check    # exit 1 if they are out of date
@@ -23,10 +23,18 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCE = ROOT.parent / "bp-log/GamLog/Resources"
+GAMLOG = ROOT.parent / "bp-log/GamLog/Resources"
+SUGOBEE = ROOT.parent / "sugobee/docs/privacy"
+SOURCE = GAMLOG   # kept for callers that read GamLog's files directly
+
+APPS = {
+    "gamlog": {"dir": GAMLOG, "repo": "bp-log/GamLog/Resources", "theme": "theme-gamlog", "base": "https://ongistudio.app/gamlog/privacy/"},
+    "sugobee": {"dir": SUGOBEE, "repo": "sugobee/docs/privacy", "theme": "theme-sugobee", "base": "https://ongistudio.app/sugobee/privacy/"},
+}
 
 PAGES = {
     "en": {
+        "app": "gamlog",
         "lang": "en",
         "src": "privacy-en.md",
         "out": "gamlog/privacy/index.html",
@@ -41,6 +49,7 @@ PAGES = {
         "footer": "© 2026 Ongi Studio · No cookies, no analytics.",
     },
     "ko": {
+        "app": "gamlog",
         "lang": "ko",
         "src": "privacy-ko.md",
         "out": "gamlog/privacy/ko/index.html",
@@ -55,6 +64,7 @@ PAGES = {
         "footer": "© 2026 Ongi Studio · 쿠키와 분석 도구를 쓰지 않아요.",
     },
     "ja": {
+        "app": "gamlog",
         "lang": "ja",
         "src": "privacy-ja.md",
         "out": "gamlog/privacy/ja/index.html",
@@ -69,6 +79,7 @@ PAGES = {
         "footer": "© 2026 Ongi Studio · Cookieや分析ツールは使っていません。",
     },
     "health": {
+        "app": "gamlog",
         "lang": "en",
         "src": "health-data-en.md",
         "out": "gamlog/privacy/health-data/index.html",
@@ -81,6 +92,51 @@ PAGES = {
         "skip": "Skip to content",
         "nav": [("/gamlog/", "GamLog"), ("/support/", "Support")],
         "footer": "© 2026 Ongi Studio · No cookies, no analytics.",
+    },
+    "sugobee-en": {
+        "app": "sugobee",
+        "lang": "en",
+        "src": "privacy-en.md",
+        "out": "sugobee/privacy/index.html",
+        "title": "SugoBee Privacy Policy",
+        "h1": "SugoBee privacy policy",
+        "description": "SugoBee keeps your hours and pay on your phone. No account, no server, no analytics, no advertising.",
+        "url": "https://ongistudio.app/sugobee/privacy/",
+        "alternates": True,
+        "other": ("/sugobee/privacy/ko/", "ko", "한국어"),
+        "skip": "Skip to content",
+        "nav": [("/support/#sugobee", "Support")],
+        "footer": "© 2026 Ongi Studio · No cookies, no analytics.",
+    },
+    "sugobee-ko": {
+        "app": "sugobee",
+        "lang": "ko",
+        "src": "privacy-ko.md",
+        "out": "sugobee/privacy/ko/index.html",
+        "title": "SugoBee 개인정보 처리방침",
+        "h1": "SugoBee 개인정보 처리방침",
+        "description": "SugoBee는 근무시간과 급여 기록을 폰 안에만 저장합니다. 회원가입, 서버, 분석 도구, 광고가 없습니다.",
+        "url": "https://ongistudio.app/sugobee/privacy/ko/",
+        "alternates": True,
+        "other": ("/sugobee/privacy/", "en", "English"),
+        "skip": "본문으로 건너뛰기",
+        "nav": [("/support/#sugobee-ko", "고객 지원")],
+        "footer": "© 2026 Ongi Studio · 쿠키와 분석 도구를 쓰지 않아요.",
+    },
+    "sugobee-ja": {
+        "app": "sugobee",
+        "lang": "ja",
+        "src": "privacy-ja.md",
+        "out": "sugobee/privacy/ja/index.html",
+        "title": "SugoBee プライバシーポリシー",
+        "h1": "SugoBee プライバシーポリシー",
+        "description": "SugoBeeは勤務時間と給料の記録をあなたのスマホの中にだけ保存します。アカウント、サーバー、分析ツール、広告はありません。",
+        "url": "https://ongistudio.app/sugobee/privacy/ja/",
+        "alternates": True,
+        "other": ("/sugobee/privacy/", "en", "English"),
+        "skip": "本文へスキップ",
+        "nav": [("/support/#sugobee-ja", "サポート")],
+        "footer": "© 2026 Ongi Studio · Cookieや分析ツールは使っていません。",
     },
 }
 
@@ -132,6 +188,7 @@ def body_html(md: str) -> str:
 
 def render(key: str, md: str) -> str:
     p = PAGES[key]
+    app = APPS[p["app"]]
     lang = p["lang"]
     body = body_html(md)
     updated = html.escape(updated_line(md), quote=False)
@@ -140,10 +197,11 @@ def render(key: str, md: str) -> str:
     if p["other"]:
         other_href, other_lang, other_label = p["other"]
         switch = f'\n      <li><a class="lang-switch" href="{other_href}" lang="{other_lang}" hreflang="{other_lang}">{other_label}</a></li>'
-    alternates = ("""
-<link rel="alternate" hreflang="en" href="https://ongistudio.app/gamlog/privacy/">
-<link rel="alternate" hreflang="ko" href="https://ongistudio.app/gamlog/privacy/ko/">
-<link rel="alternate" hreflang="ja" href="https://ongistudio.app/gamlog/privacy/ja/">""" if p["alternates"] else "")
+    base = app["base"]
+    alternates = (f"""
+<link rel="alternate" hreflang="en" href="{base}">
+<link rel="alternate" hreflang="ko" href="{base}ko/">
+<link rel="alternate" hreflang="ja" href="{base}ja/">""" if p["alternates"] else "")
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -158,8 +216,8 @@ def render(key: str, md: str) -> str:
 <meta name="theme-color" content="#131b17" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="/assets/css/site.css">
 </head>
-<body class="theme-gamlog">
-<!-- Generated by scripts/sync_privacy.py from bp-log/GamLog/Resources/{p["src"]}. Edit the source, not this file. -->
+<body class="{app["theme"]}">
+<!-- Generated by scripts/sync_privacy.py from {app["repo"]}/{p["src"]}. Edit the source, not this file. -->
 <a class="skip" href="#main">{p["skip"]}</a>
 <header class="site-header">
   <div class="wrap">
@@ -196,7 +254,7 @@ def build(check: bool = False) -> list[str]:
     """Write (or, with check, compare) each page. Returns the pages that are out of date."""
     stale = []
     for key, p in PAGES.items():
-        src = SOURCE / p["src"]
+        src = APPS[p["app"]]["dir"] / p["src"]
         out = ROOT / p["out"]
         want = render(key, src.read_text(encoding="utf-8"))
         have = out.read_text(encoding="utf-8") if out.exists() else ""
