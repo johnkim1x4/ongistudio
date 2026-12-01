@@ -7,7 +7,7 @@ stylesheet, served by GitHub Pages from `main` at <https://ongistudio.app>.
 | Path | Page |
 |---|---|
 | `/` | Studio home: the apps (Split Peak, GamLog, SugoBee), what we care about, why "Ongi", contact |
-| `/gamlog/`, `/gamlog/ko/` | GamLog app page, English and Korean ("coming soon to the App Store") |
+| `/gamlog/`, `/gamlog/ko/` | GamLog app page, English and Korean ("coming soon to the App Store and Google Play"; iPhone and Android) |
 | `/gamlog/privacy/`, `/gamlog/privacy/ko/` | GamLog privacy policy (the URL for App Store Connect) |
 | `/gamlog/privacy/health-data/` | GamLog Consumer Health Data Privacy Policy (Washington My Health My Data Act and similar laws), linked on its own from the home and GamLog footers |
 | `/sugobee/`, `/sugobee/ko/`, `/sugobee/ja/` | SugoBee app page in English, Korean and Japanese ("coming soon to the App Store and Google Play") |
@@ -36,7 +36,7 @@ every colour token in light and dark, the Korean font subset, and the wording ru
 
 - GamLog pages say up front that GamLog doesn't measure blood pressure or diagnose (Apple 1.4.1).
 - GamLog pages show no prices and never say "free" / "무료", same as the App Store screenshots.
-- No GamLog store link until it's live; then add it and drop "coming soon". Same for SugoBee.
+- No GamLog store links (App Store or Google Play) until they're live; then add it and drop "coming soon". Same for SugoBee.
 - The SugoBee mascot is called SugoBee, same as the app (never "Sugo"), and the name stays in Latin letters in every language.
 - SugoBee pages say pay figures are estimates and name no price.
 - "HIPAA" never appears.

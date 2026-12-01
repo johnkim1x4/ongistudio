@@ -222,11 +222,22 @@ class Wording(unittest.TestCase):
 
     def test_gamlog_is_announced_as_coming_soon_without_a_store_link(self):
         en, ko = parse(ROOT / "gamlog/index.html"), parse(ROOT / "gamlog/ko/index.html")
-        self.assertIn("Coming soon to the App Store", en.plain)
-        self.assertIn("출시 예정", ko.plain)
+        # 2026-12-01: the Android app is going into Play review too, so both stores are named.
+        self.assertIn("Coming soon to the App Store and Google Play", en.plain)
+        self.assertIn("App Store·Google Play 출시 예정", ko.plain)
+        home = parse(ROOT / "index.html").plain
+        self.assertEqual(home.count("Coming soon to the App Store and Google Play"), 2, "GamLog and SugoBee cards")
         for p in (en, ko):
-            self.assertFalse([a for t, a in p.tags if "apps.apple.com" in a.get("href", "")],
-                             "add the store link when GamLog is live, and drop 'coming soon'")
+            self.assertFalse([a for t, a in p.tags if re.search(r"apps\.apple\.com|play\.google\.com", a.get("href", ""))],
+                             "add the store links when GamLog is live, and drop 'coming soon'")
+
+    def test_gamlog_pages_cover_android_too(self):
+        # The page shouldn't read as iPhone-only now that there's an Android app.
+        en, ko = parse(ROOT / "gamlog/index.html").plain, parse(ROOT / "gamlog/ko/index.html").plain
+        self.assertIn("Health Connect", en)
+        self.assertIn("헬스 커넥트", ko)
+        self.assertNotIn("stay on your iPhone", en)
+        self.assertNotIn("iPhone에만", ko)
 
     def test_home_hero_has_one_call_to_action(self):
         # Decided 2026-11-26: "Say hello" lives only in the contact band, not the hero.

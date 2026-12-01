@@ -73,12 +73,12 @@ body {{ background: #dce8e0; color: #22302a; padding: 72px 0 0 88px; box-sizing:
 .id img {{ width: 84px; height: 84px; border-radius: 19px; box-shadow: 0 6px 18px rgb(0 0 0 / 12%); }}
 .id b {{ font: 650 44px "Fraunces Soft"; }} .id i {{ font: normal 34px "Jua"; color: #4b6457; margin-left: 10px; }}
 h1 {{ font: 650 70px/1.06 "Fraunces Soft"; margin: 34px 0 30px; max-width: 640px; letter-spacing: -.01em; }}
-.pill {{ display: inline-flex; align-items: center; gap: 12px; font: 600 26px "Lexend"; color: #a14817; background: rgb(161 72 23 / 12%); padding: 12px 24px; border-radius: 999px; }}
+.pill {{ display: inline-flex; align-items: center; gap: 12px; font: 600 22px "Lexend"; color: #a14817; background: rgb(161 72 23 / 12%); padding: 12px 24px; border-radius: 999px; }}
 .pill::before {{ content: ""; width: 12px; height: 12px; border-radius: 50%; background: #e56f2a; }}
 </style>
 <div class="glow"></div><img class="g" src="{A}/img/gamlog/gami-wave.webp">
 <div class="id"><img src="{A}/img/apps/gamlog.webp"><b>GamLog</b><i>감록</i></div>
-<h1>The blood pressure log your doctor asked for</h1><span class="pill">Coming soon to the App Store</span>""",
+<h1>The blood pressure log your doctor asked for</h1><span class="pill">Coming soon to the App Store and Google Play</span>""",
     "gamlog-ko": f"""
 <style>{FONTS}
 body {{ background: #dce8e0; color: #22302a; padding: 72px 0 0 88px; box-sizing: border-box; position: relative; }}
@@ -94,7 +94,7 @@ h1 {{ font: normal 72px/1.2 "Jua"; margin: 34px 0 30px; max-width: 620px; word-b
 </style>
 <div class="glow"></div><img class="g" src="{A}/img/gamlog/gami-wave.webp">
 <div class="id"><img src="{A}/img/apps/gamlog.webp"><b>감록</b><i>GamLog</i></div>
-<h1>병원에서 요구하는<br>혈압 일지,<br>간편하게 준비</h1><span class="pill">App Store <span>출시 예정</span></span>""",
+<h1>병원에서 요구하는<br>혈압 일지,<br>간편하게 준비</h1><span class="pill">App Store·Google Play <span>출시 예정</span></span>""",
 }
 
 
