@@ -428,11 +428,12 @@ h1 .ja, h2 .ja, h3 .ja { margin-left: 0.15em; }
 .sp-cta .sp-ask { margin-top: 10px; font-size: 0.95rem; }
 .sp-cta .sp-ask a { color: #f2b632; }
 
-/* Google Play badge on app pages: Google's artwork has built-in padding, so the
+/* Store badges on app pages. Google Play's artwork has built-in padding, so the
    image runs 70px tall and the link stays a 48px tap target. */
-.get-play { display: inline-flex; align-items: center; min-height: 48px; }
+.get-apple, .get-play { display: inline-flex; align-items: center; min-height: 48px; }
+.get-apple img { height: 48px; width: auto; }
 .get-play img { height: 70px; width: auto; margin: -11px -7px; }
-.band .btn-row { align-items: center; }
+.band .btn-row { align-items: center; max-width: 340px; }
 .band .btn-row .mail { flex: 1 1 auto; }
 .lang-switch { font-weight: 600; }
 

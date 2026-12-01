@@ -508,25 +508,26 @@ class SugoBeePage(unittest.TestCase):
 
     PLAY = "https://play.google.com/store/apps/details?id=kim.john.sugobee"
 
-    def test_links_google_play_and_says_the_app_store_is_coming(self):
-        # 2026-12-01: live on Google Play; the App Store version isn't out yet.
-        soon = {"en": "coming soon to the App Store", "ko": "App Store 출시 예정", "ja": "App Storeは近日公開"}
+    APPLE = "https://apps.apple.com/app/sugobee-hours-pay-tracker/id6840832241"
+
+    def test_links_both_stores_and_nothing_is_coming_soon(self):
+        # Google Play 2026-12-01, then the App Store the same day: both live, no "coming soon".
         for lang, page in self.PAGES.items():
             p = parse(page)
             with self.subTest(page=lang):
-                self.assertIn(soon[lang], p.plain)
+                self.assertTrue(p.find("a", href=self.APPLE), "App Store link")
                 self.assertTrue(p.find("a", href=self.PLAY), "Google Play link")
-                self.assertFalse([a for t, a in p.tags if "apps.apple.com" in a.get("href", "")],
-                                 "add the App Store link when SugoBee is live there, and drop 'coming soon'")
+                self.assertNotRegex(p.plain.lower(), r"coming soon|출시 예정|近日公開")
         home = (ROOT / "index.html").read_text()
         card = home[home.index('<h3><a href="/sugobee/">'):]
         card = card[:card.index("</article>")]
+        self.assertIn(f'href="{self.APPLE}"', card)
         self.assertIn(f'href="{self.PLAY}"', card)
-        self.assertIn("App Store coming soon", card)
+        self.assertNotIn("coming soon", card.lower())
 
     def test_play_badge_keeps_a_full_tap_target(self):
         css = (ROOT / "assets/css/site.css").read_text()
-        self.assertIn(".get-play { display: inline-flex; align-items: center; min-height: 48px; }", css)
+        self.assertIn(".get-apple, .get-play { display: inline-flex; align-items: center; min-height: 48px; }", css)
 
     def test_pay_is_an_estimate_and_no_price_is_named(self):
         estimate = {"en": "estimates", "ko": "예상 금액", "ja": "目安"}
