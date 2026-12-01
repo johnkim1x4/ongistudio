@@ -67,6 +67,11 @@ These scripts live in `scripts/` and read from the GamLog repo checked out next 
 `build_fonts.py` and `make_logo.py` need `pip install fonttools brotli`; `make_logo.py` also
 needs `rsvg-convert` (`brew install librsvg`).
 
+Store badges are Apple's and Google's official artwork, unmodified, in each page's language
+(`assets/img/badges/`): Apple's from <https://toolbox.marketingtools.apple.com/app-store/>
+(`/api/badges/download-on-the-app-store/black/{en-us,ko-kr,ja-jp}`), Google's from
+<https://play.google.com/intl/en_us/badges/> (`{en,ko,ja}_badge_web_generic.png`).
+
 Images: app icons and Gami art come from the app repos (Gami is Recraft Pro-plan art, see
 `bp-log/docs/ASSETS-PROVENANCE.md`), converted to WebP with `cwebp`. Fonts are SIL OFL 1.1
 and their licences ship in `assets/fonts/`.

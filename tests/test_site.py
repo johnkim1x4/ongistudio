@@ -582,6 +582,31 @@ class ThemeColor(unittest.TestCase):
                     self.assertEqual(got, [colour], scheme)
 
 
+class StoreBadges(unittest.TestCase):
+    def test_badges_are_in_the_pages_language(self):
+        """Apple and Google publish their badges per language: a Korean or Japanese page
+        uses that language's official badge (2026-12-01), never the English one."""
+        seen = 0
+        for page in PAGES:
+            p = parse(page)
+            for a in p.find("img"):
+                m = re.fullmatch(r"/assets/img/badges/badge-(app-store|google-play)(?:-(ko|ja))?\.(svg|png)", a.get("src", ""))
+                if not m:
+                    continue
+                seen += 1
+                with self.subTest(page=page.relative_to(ROOT), src=a["src"]):
+                    self.assertEqual(m.group(2) or "en", p.html_lang)
+                    self.assertTrue(int(a["width"]) and a["height"] in ("40", "70"))
+        self.assertGreaterEqual(seen, 20, "every store badge on the site was checked")
+
+    def test_badges_are_the_official_files(self):
+        # Apple's SVGs carry their artwork name; none may run scripts or load anything.
+        for lang, region in (("", "US-UK"), ("-ko", "KR"), ("-ja", "JP")):
+            svg = (ROOT / f"assets/img/badges/badge-app-store{lang}.svg").read_text()
+            self.assertIn(f"Download_on_the_App_Store_Badge_{region}_RGB_blk", svg)
+            self.assertNotRegex(svg, r"<script|<image|href=|<foreignObject")
+
+
 if __name__ == "__main__":
     unittest.main()
 
