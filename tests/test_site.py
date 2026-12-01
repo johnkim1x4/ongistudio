@@ -226,7 +226,7 @@ class Wording(unittest.TestCase):
         self.assertIn("Coming soon to the App Store and Google Play", en.plain)
         self.assertIn("App Store·Google Play 출시 예정", ko.plain)
         home = parse(ROOT / "index.html").plain
-        self.assertEqual(home.count("Coming soon to the App Store and Google Play"), 2, "GamLog and SugoBee cards")
+        self.assertEqual(home.count("Coming soon to the App Store and Google Play"), 1, "the GamLog card")
         for p in (en, ko):
             self.assertFalse([a for t, a in p.tags if re.search(r"apps\.apple\.com|play\.google\.com", a.get("href", ""))],
                              "add the store links when GamLog is live, and drop 'coming soon'")
@@ -506,14 +506,27 @@ class SugoBeePage(unittest.TestCase):
                 self.assertIn('href="' + {"en": "/sugobee/privacy/", "ko": "/sugobee/privacy/ko/",
                                           "ja": "/sugobee/privacy/ja/"}[lang] + '"', text)
 
-    def test_announced_as_coming_soon_without_store_links(self):
-        soon = {"en": "Coming soon to the App Store and Google Play", "ko": "출시 예정", "ja": "近日公開"}
+    PLAY = "https://play.google.com/store/apps/details?id=kim.john.sugobee"
+
+    def test_links_google_play_and_says_the_app_store_is_coming(self):
+        # 2026-12-01: live on Google Play; the App Store version isn't out yet.
+        soon = {"en": "coming soon to the App Store", "ko": "App Store 출시 예정", "ja": "App Storeは近日公開"}
         for lang, page in self.PAGES.items():
             p = parse(page)
             with self.subTest(page=lang):
                 self.assertIn(soon[lang], p.plain)
-                self.assertFalse([a for t, a in p.tags if re.search(r"apps\.apple\.com|play\.google\.com", a.get("href", ""))],
-                                 "add the store links when SugoBee is live, and drop 'coming soon'")
+                self.assertTrue(p.find("a", href=self.PLAY), "Google Play link")
+                self.assertFalse([a for t, a in p.tags if "apps.apple.com" in a.get("href", "")],
+                                 "add the App Store link when SugoBee is live there, and drop 'coming soon'")
+        home = (ROOT / "index.html").read_text()
+        card = home[home.index('<h3><a href="/sugobee/">'):]
+        card = card[:card.index("</article>")]
+        self.assertIn(f'href="{self.PLAY}"', card)
+        self.assertIn("App Store coming soon", card)
+
+    def test_play_badge_keeps_a_full_tap_target(self):
+        css = (ROOT / "assets/css/site.css").read_text()
+        self.assertIn(".get-play { display: inline-flex; align-items: center; min-height: 48px; }", css)
 
     def test_pay_is_an_estimate_and_no_price_is_named(self):
         estimate = {"en": "estimates", "ko": "예상 금액", "ja": "目安"}

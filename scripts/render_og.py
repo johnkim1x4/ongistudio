@@ -120,13 +120,13 @@ def sugobee_card(h1_css: str, h1: str, pill: str) -> str:
 
 CARDS["sugobee"] = sugobee_card('font: 650 70px/1.06 "Fraunces Soft"; letter-spacing: -.01em;',
                                 "Clock in with one tap. Watch your pay add up.",
-                                "Coming soon to the App Store and Google Play")
+                                "On Google Play now · coming soon to the App Store")
 CARDS["sugobee-ko"] = sugobee_card('font: normal 70px/1.22 "Jua"; word-break: keep-all;',
                                    "한 번 탭으로 출근,<br>급여는 자동 계산",
-                                   'App Store·Google Play <span style="font-family: Jua; font-weight: 400">출시 예정</span>')
+                                   'Google Play <span style="font-family: Jua; font-weight: 400">출시</span> · App Store <span style="font-family: Jua; font-weight: 400">출시 예정</span>')
 CARDS["sugobee-ja"] = sugobee_card('font: 700 66px/1.3 "Hiragino Maru Gothic ProN", "Hiragino Sans";',
                                    "ワンタップで出勤、<br>給料は自動で計算",
-                                   '<span style="font-family: Hiragino Sans">App Store・Google Playで近日公開</span>')
+                                   '<span style="font-family: Hiragino Sans">Google Playで公開中・App Storeは近日公開</span>')
 
 
 def main() -> None:
