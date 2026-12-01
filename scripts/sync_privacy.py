@@ -28,8 +28,8 @@ SUGOBEE = ROOT.parent / "sugobee/docs/privacy"
 SOURCE = GAMLOG   # kept for callers that read GamLog's files directly
 
 APPS = {
-    "gamlog": {"dir": GAMLOG, "repo": "bp-log/GamLog/Resources", "theme": "theme-gamlog", "base": "https://ongistudio.app/gamlog/privacy/"},
-    "sugobee": {"dir": SUGOBEE, "repo": "sugobee/docs/privacy", "theme": "theme-sugobee", "base": "https://ongistudio.app/sugobee/privacy/"},
+    "gamlog": {"dir": GAMLOG, "repo": "bp-log/GamLog/Resources", "theme": "theme-gamlog", "colors": ("#dce8e0", "#131b17"), "base": "https://ongistudio.app/gamlog/privacy/"},
+    "sugobee": {"dir": SUGOBEE, "repo": "sugobee/docs/privacy", "theme": "theme-sugobee", "colors": ("#fbf7ee", "#1a1511"), "base": "https://ongistudio.app/sugobee/privacy/"},
 }
 
 PAGES = {
@@ -212,8 +212,8 @@ def render(key: str, md: str) -> str:
 <link rel="canonical" href="{p["url"]}">{alternates}
 <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<meta name="theme-color" content="#dce8e0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131b17" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="{app["colors"][0]}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{app["colors"][1]}" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body class="{app["theme"]}">

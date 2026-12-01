@@ -535,6 +535,28 @@ class SugoBeePage(unittest.TestCase):
                 self.assertTrue((ROOT / "assets/img/og" / ("sugobee.png" if lang == "en" else f"sugobee-{lang}.png")).exists())
 
 
+class ThemeColor(unittest.TestCase):
+    def test_browser_bar_matches_the_pages_own_background(self):
+        """theme-color is each page's --ground, light and dark (2026-11-30: SugoBee's privacy
+        pages had GamLog's green, because sync_privacy.py hard-coded it for every app)."""
+        css = (ROOT / "assets/css/site.css").read_text()
+        grounds = {}
+        for sel, body in re.findall(r"(:root|\.theme-[\w-]+)\s*\{([^}]*)\}", css):
+            m = re.search(r"--ground:\s*(#[0-9a-fA-F]{6})", body)
+            if m:
+                grounds.setdefault(sel, []).append(m.group(1).lower())
+        for page in PAGES:
+            p = parse(page)
+            body = p.find("body")
+            theme = "." + body[0]["class"] if body and body[0].get("class") else ":root"
+            want = grounds[theme]
+            with self.subTest(page=page.relative_to(ROOT)):
+                for scheme, colour in (("light", want[0]), ("dark", want[1])):
+                    got = [a["content"].lower() for a in p.find("meta", name="theme-color")
+                           if scheme in a.get("media", "")]
+                    self.assertEqual(got, [colour], scheme)
+
+
 if __name__ == "__main__":
     unittest.main()
 
