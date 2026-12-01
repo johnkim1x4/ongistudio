@@ -176,7 +176,9 @@ class Links(unittest.TestCase):
                  (ROOT / "splitpeak/index.html", "/splitpeak/ko/"), (ROOT / "splitpeak/ko/index.html", "/splitpeak/"),
                  (ROOT / "gamlog/privacy/index.html", "/gamlog/privacy/ko/"),
                  (ROOT / "gamlog/privacy/ko/index.html", "/gamlog/privacy/"),
-                 (ROOT / "gamlog/privacy/ja/index.html", "/gamlog/privacy/")]
+                 (ROOT / "gamlog/privacy/ja/index.html", "/gamlog/privacy/"),
+                 (ROOT / "sugobee/index.html", "/sugobee/ko/"), (ROOT / "sugobee/ko/index.html", "/sugobee/"),
+                 (ROOT / "sugobee/ja/index.html", "/sugobee/")]
         for page, other in pairs:
             with self.subTest(page=page.relative_to(ROOT)):
                 self.assertTrue(parse(page).find("a", **{"class": "lang-switch", "href": other}))
@@ -258,6 +260,7 @@ class Wording(unittest.TestCase):
         home = (ROOT / "index.html").read_text()
         self.assertIn('href="https://www.splitpeak.me/"', home)
         self.assertIn('href="/gamlog/"', home)
+        self.assertIn('<h3><a href="/sugobee/">SugoBee</a></h3>', home)
 
 
 class Brand(unittest.TestCase):
@@ -284,6 +287,7 @@ class Brand(unittest.TestCase):
         self.assertTrue(art, "decorative hero art, hidden from screen readers")
         self.assertIn("/assets/img/apps/splitpeak.webp", art.group(1))
         self.assertIn("/assets/img/apps/gamlog.webp", art.group(1))
+        self.assertIn("/assets/img/apps/sugobee.webp", art.group(1))
         self.assertNotIn("Next app", hero)
 
     def test_hero_glow_is_light_not_a_ball_in_dark_mode(self):
@@ -471,6 +475,64 @@ class HealthData(unittest.TestCase):
 
     def test_the_main_policy_points_to_it(self):
         self.assertIn('href="/gamlog/privacy/health-data/"', (ROOT / "gamlog/privacy/index.html").read_text())
+
+
+class SugoBeePage(unittest.TestCase):
+    """/sugobee/ in English, Korean and Japanese (2026-11-30), pinned so later edits keep the rules."""
+
+    PAGES = {"en": ROOT / "sugobee/index.html", "ko": ROOT / "sugobee/ko/index.html", "ja": ROOT / "sugobee/ja/index.html"}
+    URLS = {"en": "/sugobee/", "ko": "/sugobee/ko/", "ja": "/sugobee/ja/"}
+
+    def test_each_page_lists_and_links_every_language(self):
+        for lang, page in self.PAGES.items():
+            text = page.read_text()
+            with self.subTest(page=lang):
+                self.assertEqual(parse(page).html_lang, lang)
+                for other, url in self.URLS.items():
+                    self.assertIn(f'hreflang="{other}" href="{SITE}{url}"', text)
+                    if other != lang:
+                        self.assertIn(f'href="{url}"', text, f"link to the {other} page")
+                self.assertIn('href="' + {"en": "/sugobee/privacy/", "ko": "/sugobee/privacy/ko/",
+                                          "ja": "/sugobee/privacy/ja/"}[lang] + '"', text)
+
+    def test_announced_as_coming_soon_without_store_links(self):
+        soon = {"en": "Coming soon to the App Store and Google Play", "ko": "출시 예정", "ja": "近日公開"}
+        for lang, page in self.PAGES.items():
+            p = parse(page)
+            with self.subTest(page=lang):
+                self.assertIn(soon[lang], p.plain)
+                self.assertFalse([a for t, a in p.tags if re.search(r"apps\.apple\.com|play\.google\.com", a.get("href", ""))],
+                                 "add the store links when SugoBee is live, and drop 'coming soon'")
+
+    def test_pay_is_an_estimate_and_no_price_is_named(self):
+        estimate = {"en": "estimates", "ko": "예상 금액", "ja": "目安"}
+        for lang, page in self.PAGES.items():
+            text = parse(page).plain
+            with self.subTest(page=lang):
+                self.assertIn(estimate[lang], text)
+                self.assertNotRegex(text, r"[$₩¥€£]\s?\d|\d\s?(원|円)|\d+\.99")
+
+    def test_store_copy_words_stay_out(self):
+        # sugobee/CLAUDE.md: store copy never says legal, evidence, proof of income, certified.
+        text = parse(self.PAGES["en"]).plain.lower()
+        for word in ("legal", "evidence", "proof of income", "certified"):
+            self.assertNotIn(word, text)
+
+    def test_the_bee_is_called_sugobee_in_latin_letters(self):
+        # John, 2026-11-30: the mascot's name is "SugoBee", not "Sugo". 수고비 / スゴビー are
+        # registered marks in Korea and Japan, so the name is never written in Hangul or kana.
+        for page in PAGES:
+            text = page.read_text(encoding="utf-8")
+            with self.subTest(page=page.relative_to(ROOT)):
+                self.assertEqual(re.findall(r".{0,20}Sugo(?!Bee).{0,20}", text), [])
+                self.assertNotRegex(text, r"수고비|スゴビー|スゴビ")
+
+    def test_bee_art_follows_dark_mode(self):
+        for lang, page in self.PAGES.items():
+            text = page.read_text()
+            with self.subTest(page=lang):
+                self.assertIn('<source srcset="/assets/img/sugobee/sugo-wave-dark.svg" media="(prefers-color-scheme: dark)">', text)
+                self.assertTrue((ROOT / "assets/img/og" / ("sugobee.png" if lang == "en" else f"sugobee-{lang}.png")).exists())
 
 
 if __name__ == "__main__":

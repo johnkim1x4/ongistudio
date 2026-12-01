@@ -265,6 +265,7 @@ h1 .ja, h2 .ja, h3 .ja { margin-left: 0.15em; }
 .hero-art .app span { white-space: nowrap; }
 .hero-art .app-sp { left: 20%; top: 27.7%; }
 .hero-art .app-gl { left: 62.3%; top: 16.2%; animation-delay: 1.2s; }
+.hero-art .app-sb { left: 41%; top: 61%; animation-delay: 2.4s; }
 @keyframes hero-drift-a { to { transform: translate(3.5%, -2.5%); } }
 @keyframes hero-drift-b { to { transform: translate(-3%, 2.5%); } }
 @keyframes hero-spark { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-44cqw); opacity: 0; } }
@@ -352,6 +353,12 @@ h1 .ja, h2 .ja, h3 .ja { margin-left: 0.15em; }
 .gl-art { position: relative; justify-self: center; width: min(100%, 380px); aspect-ratio: 1; display: grid; place-items: end center; }
 .gl-art::before { content: ""; position: absolute; inset: 6% 6% 0; border-radius: 50%; background: radial-gradient(closest-side, var(--glow), transparent); }
 .gl-art img { position: relative; width: 82%; }
+/* SugoBee: the bee flies, so it floats in the middle of the glow; <picture> swaps light/dark art. */
+.gl-art picture { display: contents; }
+.theme-sugobee .gl-art { place-items: center; }
+.theme-sugobee .gl-art img { width: 72%; animation: sb-float 3.8s ease-in-out infinite alternate; }
+@keyframes sb-float { to { transform: translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .theme-sugobee .gl-art img { animation: none; } }
 
 .features { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin: 0; padding: 0; list-style: none; }
 .features li { background: var(--paper); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); }

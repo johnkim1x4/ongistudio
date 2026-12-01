@@ -2,7 +2,7 @@
 
     python3 scripts/render_og.py
 
-Writes assets/img/og/{studio,gamlog,gamlog-ko}.png from the cards below, using the
+Writes assets/img/og/*.png (studio, Split Peak, GamLog and SugoBee) from the cards below, using the
 site's own fonts and art. Needs Google Chrome.
 """
 import pathlib
@@ -96,6 +96,37 @@ h1 {{ font: normal 72px/1.2 "Jua"; margin: 34px 0 30px; max-width: 620px; word-b
 <div class="id"><img src="{A}/img/apps/gamlog.webp"><b>감록</b><i>GamLog</i></div>
 <h1>병원에서 요구하는<br>혈압 일지,<br>간편하게 준비</h1><span class="pill">App Store <span>출시 예정</span></span>""",
 }
+
+
+SUGOBEE_CSS = """
+body { background: #fbf7ee; color: #2b2118; padding: 72px 0 0 88px; box-sizing: border-box; position: relative; }
+.glow { position: absolute; right: -60px; top: 20px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(closest-side, #f6e6bf, transparent); }
+.b { position: absolute; right: 70px; top: 110px; width: 400px; }
+.id { display: flex; align-items: center; gap: 20px; }
+.id img { width: 84px; height: 84px; border-radius: 19px; box-shadow: 0 6px 18px rgb(0 0 0 / 12%); }
+.id b { font: 650 44px "Fraunces Soft"; }
+h1 { margin: 34px 0 30px; max-width: 640px; }
+.pill { display: inline-flex; align-items: center; gap: 12px; font: 600 24px "Lexend"; color: #855000; background: rgb(233 162 0 / 16%); padding: 12px 24px; border-radius: 999px; }
+.pill::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #e9a200; }
+"""
+
+
+def sugobee_card(h1_css: str, h1: str, pill: str) -> str:
+    """SugoBee's cards share one layout; only the headline face and copy change."""
+    return (f"<style>{FONTS}{SUGOBEE_CSS}h1 {{ {h1_css} }}</style>"
+            f'<div class="glow"></div><img class="b" src="{A}/img/sugobee/sugo-wave-light.svg">'
+            f'<div class="id"><img src="{A}/img/apps/sugobee.webp"><b>SugoBee</b></div>'
+            f'<h1>{h1}</h1><span class="pill">{pill}</span>')
+
+CARDS["sugobee"] = sugobee_card('font: 650 70px/1.06 "Fraunces Soft"; letter-spacing: -.01em;',
+                                "Clock in with one tap. Watch your pay add up.",
+                                "Coming soon to the App Store and Google Play")
+CARDS["sugobee-ko"] = sugobee_card('font: normal 70px/1.22 "Jua"; word-break: keep-all;',
+                                   "한 번 탭으로 출근,<br>급여는 자동 계산",
+                                   'App Store·Google Play <span style="font-family: Jua; font-weight: 400">출시 예정</span>')
+CARDS["sugobee-ja"] = sugobee_card('font: 700 66px/1.3 "Hiragino Maru Gothic ProN", "Hiragino Sans";',
+                                   "ワンタップで出勤、<br>給料は自動で計算",
+                                   '<span style="font-family: Hiragino Sans">App Store・Google Playで近日公開</span>')
 
 
 def main() -> None:
