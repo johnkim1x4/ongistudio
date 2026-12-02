@@ -78,7 +78,7 @@ h1 {{ font: 650 70px/1.06 "Fraunces Soft"; margin: 34px 0 30px; max-width: 640px
 </style>
 <div class="glow"></div><img class="g" src="{A}/img/gamlog/gami-wave.webp">
 <div class="id"><img src="{A}/img/apps/gamlog.webp"><b>GamLog</b><i>감록</i></div>
-<h1>The blood pressure log your doctor asked for</h1><span class="pill">Coming soon to the App Store and Google Play</span>""",
+<h1>The blood pressure log your doctor asked for</h1><span class="pill">On Google Play now · coming soon to the App Store</span>""",
     "gamlog-ko": f"""
 <style>{FONTS}
 body {{ background: #dce8e0; color: #22302a; padding: 72px 0 0 88px; box-sizing: border-box; position: relative; }}
@@ -94,7 +94,7 @@ h1 {{ font: normal 72px/1.2 "Jua"; margin: 34px 0 30px; max-width: 620px; word-b
 </style>
 <div class="glow"></div><img class="g" src="{A}/img/gamlog/gami-wave.webp">
 <div class="id"><img src="{A}/img/apps/gamlog.webp"><b>감록</b><i>GamLog</i></div>
-<h1>병원에서 요구하는<br>혈압 일지,<br>간편하게 준비</h1><span class="pill">App Store·Google Play <span>출시 예정</span></span>""",
+<h1>병원에서 요구하는<br>혈압 일지,<br>간편하게 준비</h1><span class="pill">Google Play <span>출시</span> · App Store <span>출시 예정</span></span>""",
 }
 
 
