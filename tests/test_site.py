@@ -222,20 +222,22 @@ class Wording(unittest.TestCase):
 
     GAMLOG_PLAY = "https://play.google.com/store/apps/details?id=kim.john.gamlog"
 
-    def test_gamlog_links_google_play_and_says_the_app_store_is_coming(self):
-        # 2026-12-02: live on Google Play; the iPhone app isn't on the App Store yet.
-        en, ko = parse(ROOT / "gamlog/index.html"), parse(ROOT / "gamlog/ko/index.html")
-        self.assertIn("coming soon to the App Store", en.plain)
-        self.assertIn("App Store 출시 예정", ko.plain)
-        for p in (en, ko):
-            self.assertTrue(p.find("a", href=self.GAMLOG_PLAY), "Google Play link")
-            self.assertFalse([a for t, a in p.tags if "apps.apple.com" in a.get("href", "")],
-                             "add the App Store link when GamLog is live there, and drop 'coming soon'")
+    GAMLOG_APPLE = "https://apps.apple.com/app/id6839710776"
+
+    def test_gamlog_links_both_stores_and_nothing_is_coming_soon(self):
+        # Google Play 2026-12-02, App Store 2026-12-07: both live, no "coming soon".
+        for page in (ROOT / "gamlog/index.html", ROOT / "gamlog/ko/index.html"):
+            p = parse(page)
+            with self.subTest(page=page.relative_to(ROOT)):
+                self.assertTrue(p.find("a", href=self.GAMLOG_APPLE), "App Store link")
+                self.assertTrue(p.find("a", href=self.GAMLOG_PLAY), "Google Play link")
+                self.assertNotRegex(p.plain.lower(), r"coming soon|출시 예정")
         home = (ROOT / "index.html").read_text()
         card = home[home.index('<h3><a href="/gamlog/">'):]
         card = card[:card.index("</article>")]
+        self.assertIn(f'href="{self.GAMLOG_APPLE}"', card)
         self.assertIn(f'href="{self.GAMLOG_PLAY}"', card)
-        self.assertIn("App Store coming soon", card)
+        self.assertNotIn("coming soon", card.lower())
 
     def test_gamlog_pages_cover_android_too(self):
         # The page shouldn't read as iPhone-only now that there's an Android app.
